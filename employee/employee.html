@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Scanner</title>
+    <link rel="stylesheet" href="../employee/employee.css">
+</head>
+<body>
+
+    <div class="header">
+      <h1>Employee Attendance</h1>
+      <button class="admin-btn">Admin</button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+
+      <!-- Attendance List -->
+      <div class="card-left">
+        <div class="date-title"></div>
+        <div class="table-wrapper">
+          <table id="attendanceTable">
+            <thead>
+              <tr>
+                <th>Employee Name</th>
+                <th>Time In</th>
+                <th>Time Out</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- QR Scanner -->
+      <div class="card-right">
+        <div class="qr-title">Please scan your QR code here<br>for your attendance</div>
+        <div class="qr-box">
+          <div class="corner-tl"></div>
+          <div class="corner-tr"></div>
+          <div class="corner-bl"></div>
+          <div class="corner-br"></div>
+          <div id="qr-reader"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="employee.js"></script>
+</body>
+</html>

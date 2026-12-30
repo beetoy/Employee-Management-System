@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Attendance History</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="employeeattendancehistory.css">
+</head>
+<body>
+    <!-- Employee Confirmation Modal -->
+    <div id="employeeModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-icon employee-modal-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </div>
+            <h2>Switch to Employee View</h2>
+            <p>This will clear your current session and redirect you to the employee portal.</p>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel-btn" onclick="closeEmployeeModal()">Cancel</button>
+                <button class="modal-btn confirm-btn employee-confirm-btn" onclick="confirmEmployee()">Continue</button>
+            </div>
+        </div>
+    </div>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <a href="../dashboard/dashboard.html" class="nav-item">
+            <i class="fa-solid fa-table-columns"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="../employeelist/employeelist.html" class="nav-item">
+            <i class="fa-solid fa-user-tie"></i>
+            <span>Employees</span>
+        </a>
+        <a href="../attendance/attendance.html" class="nav-item active">
+            <i class="fa-solid fa-user-clock"></i>
+            <span>Attendance</span>
+        </a>
+        <a href="../payroll/payroll.html" class="nav-item">
+            <i class="fa-solid fa-money-bill-1-wave"></i>   
+            <span>Payroll</span>
+        </a>
+        <button class="employee-btn">
+            <i class="fa-solid fa-qrcode"></i>
+            Employee Attendance
+        </button>
+        <button class="logout-btn">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Log-Out
+        </button>
+    </div>
+
+    <!-- Main -->
+    <main class="main">
+        <div class="page-header">
+            <h1>Employee Attendance History</h1>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="employee-info">
+                    <h2 id="employeeName">Employee Name</h2>
+                    <p id="employeePosition">Position</p>
+                </div>
+
+
+                <!-- Filter -->
+                <select id="filterSelect" class="filter-btn">
+                    <option value="all">All</option>
+                    <option value="on-time">On-time</option>
+                    <option value="undertime">Undertime</option>
+                    <option value="overtime">Overtime</option>
+                </select>
+            </div>
+
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Time In</th>
+                        <th>Time Out</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody id="attendanceTableBody">
+                    <!-- Dynamic rows -->
+                </tbody>
+            </table>
+
+
+            <button class="back-btn" onclick="history.back()">
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+        </div>
+    </main>
+
+
+<script src="employeeattendancehistory.js"></script>
+</body>
+</html>
+

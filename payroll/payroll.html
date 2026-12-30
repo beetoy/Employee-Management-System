@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payroll</title>
+  <link rel="stylesheet" href="../payroll/payroll.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
+  
+</head>
+<body>
+    <!-- Employee Confirmation Modal -->
+    <div id="employeeModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-icon employee-modal-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </div>
+            <h2>Switch to Employee View</h2>
+            <p>This will clear your current session and redirect you to the employee portal.</p>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel-btn" onclick="closeEmployeeModal()">Cancel</button>
+                <button class="modal-btn confirm-btn employee-confirm-btn" onclick="confirmEmployee()">Continue</button>
+            </div>
+        </div>
+    </div>
+    <div class="sidebar">
+        <a href="../dashboard/dashboard.html" class="nav-item">
+            <i class="fa-solid fa-table-columns"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="../employeelist/employeelist.html" class="nav-item">
+            <i class="fa-solid fa-user-tie"></i>
+            <span>Employees</span>
+        </a>
+        <a href="../attendance/attendance.html" class="nav-item">
+            <i class="fa-solid fa-user-clock"></i>
+            <span>Attendance</span>
+        </a>
+        <a href="../payroll/payroll.html" class="nav-item">
+            <i class="fa-solid fa-money-bill-1-wave"></i>   
+            <span>Payroll</span>
+        </a>
+        <button class="employee-btn">
+            <i class="fa-solid fa-qrcode"></i>
+            Employee Attendance
+        </button>
+        <button class="logout-btn">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Log-Out
+        </button>
+    </div>
+    <div class="main-content">
+        <div class="header">
+            <h1>Payroll</h1>
+        </div>
+
+        <!-- Stats Cards --> 
+        <div class="stats-container">
+            <div class="stat-card stat-total">
+                <div class="stat-icon">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">Total</div>
+                </div>
+            </div>
+            <div class="stat-card stat-processed">
+                <div class="stat-icon">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">Processed</div>
+                </div>
+            </div>
+            <div class="stat-card stat-pending">
+                <div class="stat-icon">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">Pending</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls-container">
+            <div class="date-selector" id="date-selector">
+                <span class="date-label"><b>Payroll Period:</b></span>
+                <span id="payroll-period-display">12/01/25 - 12/15/25</span>
+                <i class="fa-regular fa-calendar"></i>
+            </div>
+            
+            <div class="search-filter">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="search-input" placeholder="Search Employee">
+                </div>
+                <div class="filter-wrapper">
+                    <button class="filter-btn" id="filter-btn">
+                        <i class="fa-solid fa-filter"></i>
+                        <span id="filter-text">All</span>
+                        <i class="fa-solid fa-angle-down"></i>
+                    </button>
+                    <div class="filter-menu" id="filter-menu">
+                        <div class="filter-option active" data-filter="all">
+                            <i class="fa-solid fa-check"></i>
+                            <span>All</span>
+                        </div>
+                        <div class="filter-option" data-filter="processed">
+                            <i class="fa-solid fa-check"></i>
+                            <span>Processed</span>
+                        </div>
+                        <div class="filter-option" data-filter="pending">
+                            <i class="fa-solid fa-check"></i>
+                            <span>Pending</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Date Range Picker Modal -->
+        <div class="date-modal" id="date-modal">
+            <div class="date-modal-content">
+                <div class="date-modal-header">
+                    <h3>Select Payroll Period</h3>
+                    <button class="close-modal" id="close-modal">&times;</button>
+                </div>
+                <div class="date-modal-body">
+                    <div class="date-input-group">
+                        <label>Start Date</label>
+                        <input type="date" id="start-date">
+                    </div>
+                    <div class="date-input-group">
+                        <label>End Date</label>
+                        <input type="date" id="end-date">
+                    </div>
+                </div>
+                <div class="date-modal-footer">
+                    <button class="cancel-btn" id="cancel-date">Cancel</button>
+                    <button class="apply-btn" id="apply-date">Apply</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payroll Table -->
+        <div class="table-container">
+            <table class="payroll-table">
+                <thead>
+                    <tr>
+                        <th>Employee Name</th>
+                        <th>Position</th>
+                        <th>Base Salary</th>
+                        <th>Overtime</th>
+                        <th>13th Month</th>
+                        <th>Deductions</th>
+                        <th>Net Pay</th>
+                        <th>Status</th>
+                        <th>Payslip</th>
+                    </tr>
+                </thead>
+                <tbody id="payroll-table">
+                    <!-- Empty State (shown when no data) -->
+                    <tr class="empty-state">
+                        <td colspan="9">
+                            <p class="empty-title">No payroll records found</p>
+                            <p class="empty-subtitle">There are no employee payroll records for this period.</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+        <!-- Payslip Modal -->
+    <div class="payslip-overlay" id="payslip-overlay">
+        <div class="payslip-card">
+            <div class="payslip-header">
+                <!-- close button -->
+                <button class="payslip-close-btn" id="payslip-close-btn">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+
+                <!-- Edit button -->
+                <button class="payslip-edit-btn" id="payslip-edit-btn">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>Edit</span>
+                </button>
+
+                <!-- centered title bar -->
+                <div class="payslip-title-row">
+                    <span class="payslip-title">PAYSLIP</span>
+                </div>
+            </div>
+            <!-- info block -->
+            <div class="payslip-info-row">
+                <div class="payslip-info-item">
+                    <span class="info-label">Period:</span>
+                    <span id="ps-period" class="info-value editable"></span>
+                </div>
+                <div class="payslip-info-item">
+                    <span class="info-label">Department:</span>
+                    <span id="ps-dept" class="info-value editable"></span>
+                </div>
+            </div>
+
+            <div class="payslip-info-row">
+                <div class="payslip-info-item">
+                    <span class="info-label">Employee's Name:</span>
+                    <span id="ps-name" class="info-value editable"></span>
+                </div>
+                <div class="payslip-info-item">
+                    <span class="info-label">Position:</span>
+                    <span id="ps-position" class="info-value editable"></span>
+                </div>
+            </div>
+
+            <!-- centered details section -->
+            <div class="payslip-details-section">
+                <div class="payslip-detail-item">
+                    <span class="detail-label">Number of days worked</span>
+                    <span id="ps-days" class="detail-value editable">0</span>
+                </div>
+                <div class="payslip-detail-item">
+                    <span class="detail-label">Overtime Hours - Regular Day</span>
+                    <span id="ps-ot-regular" class="detail-value editable">0</span>
+                </div>
+                <div class="payslip-detail-item">
+                    <span class="detail-label">Overtime Hours - Regular Holiday</span>
+                    <span id="ps-ot-regular-holiday" class="detail-value editable">0</span>
+                </div>
+                <div class="payslip-detail-item">
+                    <span class="detail-label">Overtime Hours - Special Holiday</span>
+                    <span id="ps-ot-special-holiday" class="detail-value editable">0</span>
+                </div>
+                <div class="payslip-detail-item">
+                    <span class="detail-label">Undertime - Number of hours and minutes</span>
+                    <span id="ps-undertime" class="detail-value editable">0</span>
+                </div>
+            </div>
+
+            <!-- earnings / deductions table -->
+            <div class="payslip-table">
+                <div class="payslip-table-header">
+                    <div>EARNINGS</div>
+                    <div>Amount</div>
+                    <div>DEDUCTIONS</div>
+                    <div>Amount</div>
+                </div>
+
+                <div class="payslip-table-row">
+                    <div>Basic Salary</div>
+                    <div><span id="ps-basic" class="table-value editable">-</span></div>
+                    <div>Late</div>
+                    <div>-</div>
+                </div>
+                <div class="payslip-table-row">
+                    <div>Overtime Hours - Regular Day</div>
+                    <div><span id="ps-ot-amount" class="table-value editable">-</span></div>
+                    <div>Pag-IBIG</div>
+                    <div><span id="ps-ded-pagibig" class="table-value editable">-</span></div>
+                </div>
+                <div class="payslip-table-row">
+                    <div>Regular Holiday</div>
+                    <div>-</div>
+                    <div>SSS</div>
+                    <div><span id="ps-ded-sss" class="table-value editable">-</span></div>
+                </div>
+                <div class="payslip-table-row">
+                    <div>Special Holiday</div>
+                    <div>-</div>
+                    <div>Philhealth</div>
+                    <div><span id="ps-ded-philhealth" class="table-value editable">-</span></div>
+                </div>
+                <div class="payslip-table-row">
+                    <div>Overtime Hours - Regular Holiday</div>
+                    <div>-</div>
+                    <div></div>
+                    <div></div>
+                </div>
+                <div class="payslip-table-row">
+                    <div>Overtime Hours - Special Holiday</div>
+                    <div>-</div>
+                    <div></div>
+                    <div></div>
+                </div>
+
+                <div class="payslip-summary-row">
+                    <div class="summary-label">GROSS PAY</div>
+                    <div id="ps-gross">-</div>
+                    <div class="summary-label">TOTAL DEDUCTIONS</div>
+                    <div id="ps-total-deductions">-</div>
+                </div>
+            </div>
+
+            <!-- centered computation area -->
+            <div class="payslip-computation-section">
+                <div class="computation-row">
+                    <span class="computation-label">NET PAY</span>
+                    <span class="computation-value" id="ps-net-pay">-</span>
+                </div>
+            </div>
+
+            <!-- Print button -->
+            <div class="payslip-actions">
+                <button class="payslip-save-btn" id="payslip-save-btn" style="display: none;">
+                    <i class="fa-solid fa-check"></i>
+                    Save Changes
+                </button>
+                <button class="payslip-print-btn" id="payslip-print-btn">
+                    <i class="fa-solid fa-print"></i>
+                    Print Payslip
+                </button>
+            </div>
+        </div>
+    </div>
+<script src="payroll.js"></script>
+</body>
+</html>

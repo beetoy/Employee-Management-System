@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="../dashboard/dashboard.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
+</head>
+<body>
+    <!-- Employee Confirmation Modal -->
+    <div id="employeeModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-icon employee-modal-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </div>
+            <h2>Switch to Employee View</h2>
+            <p>This will clear your current session and redirect you to the employee portal.</p>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel-btn" onclick="closeEmployeeModal()">Cancel</button>
+                <button class="modal-btn confirm-btn employee-confirm-btn" onclick="confirmEmployee()">Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <a href="../dashboard/dashboard.html" class="nav-item">
+            <i class="fa-solid fa-table-columns"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="../employeelist/employeelist.html" class="nav-item">
+            <i class="fa-solid fa-user-tie"></i>
+            <span>Employees</span>
+        </a>
+        <a href="../attendance/attendance.html" class="nav-item">
+            <i class="fa-solid fa-user-clock"></i>
+            <span>Attendance</span>
+        </a>
+        <a href="../payroll/payroll.html" class="nav-item">
+            <i class="fa-solid fa-money-bill-1-wave"></i>   
+            <span>Payroll</span>
+        </a>
+        <button class="employee-btn">
+            <i class="fa-solid fa-qrcode"></i>
+            Employee Attendance
+        </button>
+        <button class="logout-btn">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Log-Out
+        </button>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>Employee Management System</h1>
+        </div>
+
+        <!-- Overview Section -->
+        <div class="section-header">
+            <h2>Overview</h2>
+        </div>
+        <div class="overview-cards">
+            <div class="overview-card blue">
+                <div class="card-icon">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div class="card-info">
+                    <div class="card-number" id="total-employees">0</div>
+                    <div class="card-label">Total Employees</div>
+                </div>
+            </div>
+            <div class="overview-card green">
+                <div class="card-icon">
+                    <i class="fa-solid fa-user-check"></i>
+                </div>
+                <div class="card-info">
+                    <div class="card-number" id="active-employees">0</div>
+                    <div class="card-label">Active</div>
+                </div>
+            </div>
+            <div class="overview-card red">
+                <div class="card-icon">
+                    <i class="fa-solid fa-user-xmark"></i>
+                </div>
+                <div class="card-info">
+                    <div class="card-number" id="on-leave">0</div>
+                    <div class="card-label">On Leave</div>
+                </div>
+            </div>
+            <div class="overview-card orange">
+                <div class="card-icon">
+                    <i class="fa-solid fa-arrow-trend-up"></i>
+                </div>
+                <div class="card-info">
+                    <div class="card-number" id="new-hires">0</div>
+                    <div class="card-label">New Hires</div>
+                    <div class="card-sublabel">This Month</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance & Payroll Statistics -->
+        <div class="stats-grid">
+            <!-- Attendance Statistics -->
+            <div class="stat-card">
+                <div class="stat-card-header">Attendance Statistics</div>
+                <div class="stat-card-body">
+                    <div class="chart-container">
+                        <canvas id="attendance-chart"></canvas>
+                    </div>
+                    <div class="chart-legend" id="attendance-legend"></div>
+                </div>
+            </div>
+
+            <!-- Payroll Statistics -->
+            <div class="stat-card">
+                <div class="stat-card-header">Payroll Statistics</div>
+                <div class="stat-card-body">
+                    <div class="chart-container">
+                        <canvas id="payroll-chart"></canvas>
+                    </div>
+                    <div class="chart-legend" id="payroll-legend"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Distribution Grid - UPDATED STRUCTURE -->
+        <div class="distribution-grid">
+            <!-- Employment Type Distribution -->
+            <div class="distribution-card">
+                <div class="distribution-header">Employment Type Distribution</div>
+                <div class="distribution-body" id="employment-type-list"></div>
+            </div>
+
+            <!-- Upcoming Birthdays -->
+            <div class="birthday-section">
+                <div class="birthday-header">Upcoming Birthdays</div>
+                <div class="birthday-list" id="birthday-list"></div>
+            </div>
+
+            <!-- Department Distribution -->
+            <div class="distribution-card">
+                <div class="distribution-header">Department Distribution</div>
+                <div class="distribution-body" id="department-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>

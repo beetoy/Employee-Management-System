@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee List</title>
+  <link rel="stylesheet" href="../employeelist/employeelist.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
+  
+</head>
+<body>
+    <!-- Employee Confirmation Modal -->
+    <div id="employeeModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-icon employee-modal-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </div>
+            <h2>Switch to Employee View</h2>
+            <p>This will clear your current session and redirect you to the employee portal.</p>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel-btn" onclick="closeEmployeeModal()">Cancel</button>
+                <button class="modal-btn confirm-btn employee-confirm-btn" onclick="confirmEmployee()">Continue</button>
+            </div>
+        </div>
+    </div>
+    <div class="sidebar">
+        <a href="../dashboard/dashboard.html" class="nav-item">
+            <i class="fa-solid fa-table-columns"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="../employeelist/employeelist.html" class="nav-item">
+            <i class="fa-solid fa-user-tie"></i>
+            <span>Employees</span>
+        </a>
+        <a href="../attendance/attendance.html" class="nav-item">
+            <i class="fa-solid fa-user-clock"></i>
+            <span>Attendance</span>
+        </a>
+        <a href="../payroll/payroll.html" class="nav-item">
+            <i class="fa-solid fa-money-bill-1-wave"></i>   
+            <span>Payroll</span>
+        </a>
+        <button class="employee-btn">
+            <i class="fa-solid fa-qrcode"></i>
+            Employee Attendance
+        </button>
+        <button class="logout-btn">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Log-Out
+        </button>
+    </div>
+    <div class="main-content">
+        <div class="header">
+            <h1>Employees</h1>
+        </div>
+        <div class="content-container">
+        <!-- Cards -->
+        <section id="cards">
+            <div class="card blue">
+            <i class="fas fa-users"></i>
+            <div class="card-info">
+            <h3 id="countTotal">0</h3>
+            <p>Total Employees</p>
+            </div>
+            </div>
+
+            <div class="card green">
+            <i class="fas fa-user-check"></i>
+            <div class="card-info">
+            <h3 id="countActive">0</h3>
+            <p>Active</p>
+            </div>
+            </div>
+
+            <div class="card red">
+            <i class="fas fa-user-times"></i>
+            <div class="card-info">
+            <h3 id="countOn-Leave">0</h3>
+            <p>On-Leave</p>
+            </div>
+            </div>
+        </section>
+
+        <!-- Controls -->
+        <section id="controls">
+            <button id="addEmployeeBtn" class="primary-btn">
+            <i class="fa-solid fa-plus"></i>
+            Add Employee
+            </button>
+            <div class="search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="searchInput" placeholder="Search employee"/>
+            </div>
+            <div class = filter-wrapper>
+                <select id="filterType">
+                <option value="all">All</option>
+                <option value="full-time">Full-time</option>
+                <option value="part-time">Part-time</option>
+                <option value="contract">Contract</option>
+                </select>
+                <i class="fa-solid fa-angle-down"></i>
+            </div>
+            <div class = filter-wrapper>
+                <select id="filterStatus">
+                <option value="all">All</option>
+                <option value="active">Active</option>
+                <option value="on-leave">On-Leave</option>
+                <option value="inactive">Inactive</option>
+                </select>
+                <i class="fa-solid fa-angle-down"></i>
+            </div>
+        </section>
+        <!-- Table -->
+        <div class="table-container">
+            <table class="employee-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Position</th>
+                        <th>Start Date</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="employee-table">
+                    <!-- Empty State (shown when no data) -->
+                    <tr class="empty-state">
+                        <td colspan="6">
+                            <p class="empty-title">No Employee records found</p>
+                            <p class="empty-subtitle">Add a new employee</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        </div>
+
+        <div id="modal" class="hidden">
+            <div class="modal-content">
+
+                <!-- HEADER -->
+                <div class="modal-header">
+                    <h2>ADD EMPLOYEE</h2>
+                    <p>Please fill in all the information correctly</p>
+                </div>
+
+                <!-- TABS -->
+                <div class="modal-tabs">
+                <span class="tab" data-step="1">General Information</span>
+                <span class="tab" data-step="2">Employment Information</span>
+                <span class="tab" data-step="3">QR Code</span>
+                </div>
+
+                <form class="modal-form">
+
+                <!-- GENERAL INFO -->
+                <div class="form-step active" id="step-1">
+                <div class="form-column">
+                    <label>Name
+                    <input id="empName" type="text" class="new-input" placeholder="Enter your name" required>
+                    </label>
+                    <label>Date of Birth
+                    <input id="empBirth" type="date" class="new-input" required>
+                    </label>
+                    <label>Address
+                    <input id="empAddress" type="text" class="new-input" placeholder="Enter your address" required>
+                    </label>
+                    <label>Gender
+                    <div class="radio-group">
+                        <label class="radio-item">
+                            <input type="radio" name="gender" value="Male">
+                            <span>Male</span>
+                        </label>
+                        <label class="radio-item">
+                            <input type="radio" name="gender" value="Female">
+                            <span>Female</span>
+                        </label>
+                    </div>
+                    </label>
+                    <label>Contact Number
+                    <input id="empContact" type="number" class="new-input" placeholder="Enter your contact number" required>
+                    </label>
+                </div>
+
+                <div class="form-column">
+                    <label>Email
+                    <input id="empEmail" type="email" class="new-input" placeholder="Enter your email" required>
+                    </label>
+                    <p class="section-title">In case of emergency:</p>
+
+                    <label>Name
+                    <input id="emName" type="text" class="new-input" placeholder="Enter their name" required>
+                        </label>
+                    <label>Relationship
+                    <input id="emRelationship" type="text" class="new-input" placeholder="Enter their relationship" required>
+                    </label>
+                    <label>Contact Number
+                    <input id="emContact" type="number" class="new-input" placeholder="Enter their contact number" required>
+                    </label>
+                </div>
+                </div>
+
+                <!-- EMPLOYMENT INFO -->
+                <div class="form-step" id="step-2">
+                <div class="form-column">
+                    <label for="department">Department
+                    <div class="select-wrapper">
+                        <select id="empDepartment" class="new-select" required>
+                        <option value="" disabled selected hidden>-- Select --</option>
+                        <option value="HR">Human Resources</option>
+                        <option value="IT">Information Technology</option>
+                        <option value="Finance">Finance</option>
+                        </select>
+                        <i class="fa-solid fa-angle-down"></i>
+                    </div>
+                    </label>
+
+                    <label for="empPosition">Position
+                    <div class="select-wrapper">
+                        <select id="empPosition" class="new-select" required>
+                        <option value="" disabled selected hidden>-- Select --</option>
+                        <option value="HR Manager">HR Manager</option>
+                        <option value="IT Manager">IT Manager</option>
+                        <option value="Finance Manager">Finance Manager</option>
+                        </select>
+                        <i class="fa-solid fa-angle-down"></i>
+                    </div>
+                    </label>
+
+                    <label for="empStartDate">Start Date
+                    <input type="date" id="empStartDate" class="new-input" required>
+                    </label>
+                    <label>Employment Type
+                    <div class="select-wrapper">
+                        <select id="empType" class="new-select" required>
+                        <option value="" disabled selected hidden>-- Select --</option>
+                        <option value="Full-time">Full-time</option>
+                        <option value="Part-time">Part-time</option>
+                        <option value="Contract">Contract</option>
+                        </select>
+                        <i class="fa-solid fa-angle-down"></i>
+                    </div>
+                    </label>
+
+                    <label for="empStatus">Status
+                    <div class="select-wrapper">
+                        <select id="empStatus" class="new-select" required>
+                        <option value="" disabled selected hidden>-- Select --</option>
+                        <option value="Active">Active</option>
+                        <option value="On-Leave">On-Leave</option>
+                        <option value="Inactive">Inactive</option>
+                        </select>
+                        <i class="fa-solid fa-angle-down"></i>
+                    </div>
+                    </label>
+                </div>
+                <div class="form-column">
+                    <label for="salary">Salary
+                    <input id="empSalary" type="number" class="new-input" placeholder="Enter salary" required>
+                    </label>
+
+                    <label for="benefits">Benefits
+                    <div class="checkbox-group">
+                        <label class = "checkbox-card">
+                            <input type="checkbox" name="benefits" value="SSS">
+                            <span>SSS</span>
+                        </label>
+                        <label class = checkbox-card>
+                            <input type="checkbox" name="benefits" value="PhilHealth">
+                            <span>PhilHealth</span>
+                        </label>
+                        <label class = checkbox-card>
+                            <input type="checkbox" name="benefits" value="Pag-IBIG">
+                            <span>Pag-IBIG</span>
+                        </label>
+                    </div>
+                    </label>
+                </div>
+                </div>
+
+                <!-- QR CODE -->
+                <div class="form-step" id="step-3">
+                    <div class = qr-wrapper>
+                    <div id="qrcode"></div>
+                    </div>
+                </div>
+
+                </form>
+
+                <!-- ACTIONS -->
+                <div class="modal-actions">
+                <button type="button" id="cancelBtn" class="btn cancel">Cancel</button>
+                <button type="button" id="prevBtn" class="btn cancel">Back</button>
+                <button type="button" id="nextBtn" class="btn primary">Continue</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="deleteModal" class="hidden">
+            <div class="delete-modal-content">
+                <h3>Delete Employee</h3>
+                <p id="deleteMessage">Are you sure you want to delete this employee?</p>
+                <div class="delete-actions">
+                <button id="cancelDeleteBtn" class="btn-outline">No</button>
+                <button id="confirmDeleteBtn" class="btn-primary">Yes</button>
+                </div>
+            </div>
+        </div>
+            <!-- EMPLOYEE DETAILS MODAL -->
+        <div id="employeeDetailsOverlay" class="empdet-overlay hidden" aria-hidden="true"></div>
+        <div id="employeeDetailsModal" class="empdet-modal hidden" role="dialog"
+            aria-modal="true" aria-labelledby="empDetTitle">
+
+        <div class="empdet-header">
+            <button class="empdet-back" id="empDetCloseBtn" aria-label="Close details">
+            <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <h2 id="empDetTitle">EMPLOYEE DETAILS</h2>
+        </div>
+
+        <div class="empdet-body">
+            <!-- LEFT column -->
+            <section class="empdet-left">
+            <div class="empdet-qr">
+                <div id="qrbox"></div>
+            </div>
+
+            <div class="empdet-basic">
+                <h3 id="empDetName"></h3>
+
+                <div class="empdet-basic-row">
+                <span class="empdet-basic-label">Department</span>
+                <span class="empdet-basic-value" id="empDetDept"></span>
+                </div>
+
+                <div class="empdet-basic-row">
+                <span class="empdet-basic-label">Position</span>
+                <span class="empdet-basic-value" id="empDetPosition"></span>
+                </div>
+
+                <div class="empdet-basic-row">
+                <span class="empdet-basic-label">Start Date</span>
+                <span class="empdet-basic-value" id="empDetStart"></span>
+                </div>
+            </div>
+            </section>
+
+            <!-- RIGHT column -->
+            <section class="empdet-right">
+            <!-- Combined Personal Details + Emergency Contact -->
+            <div class="empdet-section">
+                <div class="empdet-white-container">
+                <h4 class="empdet-section-title">Personal Details</h4>
+                <div class="empdet-section-grid">
+                    <div class="empdet-box">
+                    <span class="empdet-box-label">Date of Birth</span>
+                    <span class="empdet-box-value" id="empDetDob"></span>
+                    </div>
+                    <div class="empdet-box">
+                    <span class="empdet-box-label">Gender</span>
+                    <span class="empdet-box-value" id="empDetGender"></span>
+                    </div>
+                    <div class="empdet-box">
+                    <span class="empdet-box-label">Contact Number</span>
+                    <span class="empdet-box-value" id="empDetPhone"></span>
+                    </div>
+                    <div class="empdet-box">
+                    <span class="empdet-box-label">Email</span>
+                    <span class="empdet-box-value" id="empDetEmail"></span>
+                    </div>
+                    <div class="empdet-box empdet-box-full">
+                    <span class="empdet-box-label">Address</span>
+                    <span class="empdet-box-value" id="empDetAddress"></span>
+                    </div>
+                </div>
+
+                <!-- Emergency Contact Section -->
+                <h5 class="empdet-subsection-title">In case of emergency:</h5>
+                <div class="empdet-section-grid">
+                    <div class="empdet-box">
+                    <span class="empdet-box-label">Name</span>
+                    <span class="empdet-box-value" id="empDetEmerName"></span>
+                    </div>
+                    <div class="empdet-box">
+                    <span class="empdet-box-label">Relationship</span>
+                    <span class="empdet-box-value" id="empDetEmerRel"></span>
+                    </div>
+                    <div class="empdet-box empdet-box-full">
+                    <span class="empdet-box-label">Contact Number</span>
+                    <span class="empdet-box-value" id="empDetEmerPhone"></span>
+                    </div>
+                </div>
+                </div>
+            </div>
+
+            <!-- Salary + Benefits Section -->
+            <div class="empdet-section empdet-section-bottom">
+                <div class="empdet-white-container">
+                <div class="empdet-section-grid">
+                    <div class="empdet-box">
+                    <span class="empdet-box-label">Salary</span>
+                    <span class="empdet-box-value" id="empDetSalary"></span>
+                    </div>
+                    <div class="empdet-box">
+                    <span class="empdet-box-label">Employment Type</span>
+                    <span class="empdet-box-value" id="empDetEmpType"></span>
+                    </div>
+                    <div class="empdet-box empdet-box-full">
+                    <span class="empdet-box-label">Benefits</span>
+                    <span class="empdet-box-value" id="empDetBenefits"></span>
+                    </div>
+                </div>
+                </div>
+            </div>
+            </section>
+        </div>
+        </div>
+    </div>
+<script src="employeelist.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</body>
+</html>
